@@ -12,6 +12,8 @@ _DEFAULTS = {
     "auth_user": None,
     "auth_wallet": "",
     "auth_verified": False,
+    "auth_restore_error": "",
+    "auth_session_token": "",
     "auth_challenge": None,
     "auth_notice": None,
 }
@@ -89,6 +91,8 @@ class SessionState:
         st.session_state["auth_user"] = None
         st.session_state["auth_wallet"] = ""
         st.session_state["auth_verified"] = False
+        st.session_state["auth_restore_error"] = ""
+        st.session_state["auth_session_token"] = ""
         st.session_state["auth_challenge"] = None
 
     @classmethod

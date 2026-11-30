@@ -5,6 +5,8 @@ from config.settings import configure_page
 from services.batch_service import get_batch_service
 from services.blockchain import BlockchainError
 from services.authorization import restore_authenticated_user
+from services.authorization import restore_session_token
+from components.auth_wallet import render_session_bridge
 from ui.components import (
     load_styles,
     network_card,
@@ -18,7 +20,19 @@ from utils.state import SessionState, init_state
 configure_page()
 load_styles()
 init_state()
-restore_authenticated_user()
+browser_session = render_session_bridge(
+    key="auth_session_bridge",
+    command=(
+        f"set:{SessionState.get('auth_session_token')}"
+        if SessionState.get("auth_session_token")
+        else ""
+    ),
+)
+browser_token = str(getattr(browser_session, "session_token", "") or "")
+if browser_token:
+    restore_session_token(browser_token)
+else:
+    restore_authenticated_user()
 
 st.logo(
     str(ASSETS_DIR / "logo.svg"),

@@ -3,6 +3,7 @@ import streamlit as st
 from components.auth_wallet import render_auth_wallet
 from services.auth_registry import RegistryError, UserRole, configured_registry
 from services.auth_service import AuthError, AuthService
+from services.session_auth import SessionTokenError, configured_session_secret, issue_session_token
 from utils.state import SessionState
 
 
@@ -36,11 +37,13 @@ def render_auth_flow(*, purpose: str, key: str, display_name: str = "", role=Non
                 user = service.register(account, signature, display_name, role)
             SessionState.set("auth_challenge", None)
             if purpose == "login":
+                token = issue_session_token(user.wallet_address, configured_session_secret())
+                SessionState.set("auth_session_token", token)
                 SessionState.set_auth_user(user)
-                st.switch_page("app_pages/dashboard.py")
+                st.rerun()
             SessionState.set("auth_notice", user)
             st.rerun()
-        except AuthError as error:
+        except (AuthError, SessionTokenError) as error:
             SessionState.set("auth_challenge", None)
             st.error(str(error))
     return result

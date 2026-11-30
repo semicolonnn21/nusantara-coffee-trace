@@ -32,6 +32,12 @@ export default function (component) {
   function setMessage(value) { message.textContent = value || '' }
   function hasProvider() { return window.ethereum !== undefined }
 
+  if (!connect) {
+    restoreSession()
+    applySessionCommand()
+    return
+  }
+
   connect.onclick = async () => {
     if (!hasProvider()) { setMessage('MetaMask belum terpasang.'); emit('error', 'MetaMask belum terpasang.'); return }
     try {
@@ -69,7 +75,22 @@ export default function (component) {
     } catch (error) { setMessage(error?.message || String(error)) }
   }
 
+  function restoreSession() {
+    emit('session_token', window.sessionStorage.getItem('nusantara_auth_session') || '')
+  }
+
+  function applySessionCommand() {
+    const command = data?.session_command || ''
+    if (command.startsWith('set:')) {
+      window.sessionStorage.setItem('nusantara_auth_session', command.slice(4))
+    } else if (command === 'clear') {
+      window.sessionStorage.removeItem('nusantara_auth_session')
+    }
+  }
+
   restoreAccount()
+  restoreSession()
+  applySessionCommand()
 }
 """
 
@@ -77,6 +98,12 @@ _AUTH_COMPONENT = st.components.v2.component(
     "nusantara_coffee_auth_wallet",
     html=_AUTH_HTML,
     css=_AUTH_CSS,
+    js=_AUTH_JS,
+)
+
+_SESSION_BRIDGE = st.components.v2.component(
+    "nusantara_coffee_session_bridge",
+    html="<div hidden></div>",
     js=_AUTH_JS,
 )
 
@@ -88,4 +115,16 @@ def render_auth_wallet(*, key: str, message: str = ""):
         on_account_change=lambda: None,
         on_signature_change=lambda: None,
         on_error_change=lambda: None,
+        on_session_token=lambda: None,
+)
+
+
+def render_session_bridge(*, key: str, command: str = ""):
+    return _SESSION_BRIDGE(
+        key=key,
+        data={"message": "", "session_command": command},
+        on_account_change=lambda: None,
+        on_signature_change=lambda: None,
+        on_error_change=lambda: None,
+        on_session_token=lambda: None,
     )

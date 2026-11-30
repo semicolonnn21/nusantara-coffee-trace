@@ -50,9 +50,11 @@ Aplikasi akan terbuka di `http://localhost:8501`.
 
 ## Konfigurasi Auth Community Cloud
 
-Auth tahap awal berjalan dalam satu sesi browser Streamlit. Refresh, reconnect,
-atau tab lain meminta signature MetaMask ulang. Status akun dan persetujuan admin
-disimpan di Supabase agar tidak hilang saat Community Cloud me-restart aplikasi.
+Auth memakai token sesi bertanda tangan yang disimpan pada `sessionStorage` tab
+browser. Perpindahan halaman dan reload pada tab yang sama tidak meminta login
+ulang; tab baru tetap meminta signature MetaMask ulang. Status akun dan
+persetujuan admin disimpan di Supabase agar tidak hilang saat Community Cloud
+me-restart aplikasi.
 
 1. Buat project Supabase dan jalankan SQL di `docs/supabase/auth_users.sql`.
 2. Tambahkan secrets berikut pada Streamlit Community Cloud:
@@ -60,6 +62,7 @@ disimpan di Supabase agar tidak hilang saat Community Cloud me-restart aplikasi.
 ```toml
 SUPABASE_URL = "https://your-project.supabase.co"
 SUPABASE_SERVICE_ROLE_KEY = "your-server-side-supabase-key"
+AUTH_SESSION_SECRET = "long-random-server-side-session-secret"
 INITIAL_ADMIN_WALLET = "0x..."
 ```
 
@@ -68,6 +71,10 @@ membaca dan memperbarui `auth_users` yang dilindungi Row Level Security. Jika
 Anda tetap memakai nama secret lama `SUPABASE_KEY`, nilainya harus berupa
 service-role/server-side key, bukan anon atau publishable key. Jangan pernah
 menaruh service-role key di kode browser atau frontend.
+
+`AUTH_SESSION_SECRET` wajib diisi dengan nilai acak panjang dan hanya digunakan
+di server. Aplikasi menggunakannya untuk menandatangani sesi login pada tab
+browser; signature MetaMask dan private key tidak disimpan.
 
 3. Jangan commit nilai secrets atau private key ke repository.
 4. Admin awal otomatis dibuat sebagai akun `Admin` approved saat registry pertama

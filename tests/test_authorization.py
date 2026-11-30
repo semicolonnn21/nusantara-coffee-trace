@@ -7,7 +7,9 @@ from services.authorization import (
     can_perform,
     current_user,
     restore_authenticated_user,
+    restore_session_token,
 )
+from services.session_auth import issue_session_token
 from utils.state import SessionState
 
 
@@ -47,6 +49,16 @@ class AuthorizationTests(unittest.TestCase):
         SessionState.set("auth_verified", False)
         self.assertIsNone(current_user())
 
+    def test_restore_error_is_sanitized(self):
+        SessionState.set("auth_user", None)
+        SessionState.set("auth_wallet", user(UserRole.ADMIN).wallet_address)
+        SessionState.set("auth_verified", True)
+        registry = type("Registry", (), {"get_user": lambda self, wallet: (_ for _ in ()).throw(RuntimeError("PGRST205 private details"))})()
+
+        with patch("services.authorization.configured_registry", return_value=registry):
+            self.assertIsNone(current_user())
+        self.assertEqual(SessionState.get("auth_restore_error"), "Supabase auth lookup gagal (PGRST).")
+
     def test_root_restore_rehydrates_verified_user(self):
         admin = user(UserRole.ADMIN)
         SessionState.set("auth_user", None)
@@ -56,6 +68,27 @@ class AuthorizationTests(unittest.TestCase):
 
         with patch("services.authorization.configured_registry", return_value=registry):
             self.assertIs(restore_authenticated_user(), admin)
+
+    def test_valid_browser_token_rehydrates_approved_user(self):
+        admin = user(UserRole.ADMIN)
+        token = issue_session_token(admin.wallet_address, "session-secret")
+        registry = type("Registry", (), {"get_user": lambda self, wallet: admin})()
+
+        with patch("services.authorization.configured_session_secret", return_value="session-secret"), patch(
+            "services.authorization.configured_registry", return_value=registry
+        ):
+            self.assertIs(restore_session_token(token), admin)
+        self.assertTrue(SessionState.get("auth_verified"))
+
+    def test_browser_token_cannot_restore_non_approved_user(self):
+        pending = user(UserRole.FARMER, UserStatus.PENDING)
+        token = issue_session_token(pending.wallet_address, "session-secret")
+        registry = type("Registry", (), {"get_user": lambda self, wallet: pending})()
+
+        with patch("services.authorization.configured_session_secret", return_value="session-secret"), patch(
+            "services.authorization.configured_registry", return_value=registry
+        ):
+            self.assertIsNone(restore_session_token(token))
 
 
 if __name__ == "__main__":
