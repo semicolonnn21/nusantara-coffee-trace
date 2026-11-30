@@ -24,18 +24,32 @@ def render_auth_flow(*, purpose: str, key: str, display_name: str = "", role=Non
         service.restore_challenge(pending)
     message = pending.message if pending and pending.purpose == purpose else ""
     result = render_auth_wallet(key=key, message=message)
+
+    # Both values are one-shot trigger values. The account trigger is consumed
+    # when the challenge is created, so keep it until the signature rerun;
+    # otherwise that rerun has no wallet to verify the signature against.
+    if SessionState.get("auth_flow_purpose") != purpose:
+        SessionState.set("auth_flow_purpose", purpose)
+        SessionState.set("auth_flow_account", "")
     account = str(getattr(result, "account", "") or "").lower()
+    if account:
+        SessionState.set("auth_flow_account", account)
+    else:
+        account = str(SessionState.get("auth_flow_account", "") or "").lower()
     signature = str(getattr(result, "signature", "") or "")
+
     if account and not pending:
         SessionState.set("auth_challenge", service.create_challenge(account, purpose))
         st.rerun()
+
     if signature and pending and account:
+        SessionState.set("auth_challenge", None)
+        SessionState.set("auth_flow_account", "")
         try:
             if purpose == "login":
                 user = service.login(account, signature)
             else:
                 user = service.register(account, signature, display_name, role)
-            SessionState.set("auth_challenge", None)
             if purpose == "login":
                 token = issue_session_token(user.wallet_address, configured_session_secret())
                 SessionState.set("auth_session_token", token)
@@ -44,7 +58,6 @@ def render_auth_flow(*, purpose: str, key: str, display_name: str = "", role=Non
             SessionState.set("auth_notice", user)
             st.rerun()
         except (AuthError, SessionTokenError) as error:
-            SessionState.set("auth_challenge", None)
             st.error(str(error))
     return result
 

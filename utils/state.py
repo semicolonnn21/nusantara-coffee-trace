@@ -15,6 +15,8 @@ _DEFAULTS = {
     "auth_restore_error": "",
     "auth_session_token": "",
     "auth_challenge": None,
+    "auth_flow_account": "",
+    "auth_flow_purpose": "",
     "auth_notice": None,
 }
 
@@ -94,6 +96,8 @@ class SessionState:
         st.session_state["auth_restore_error"] = ""
         st.session_state["auth_session_token"] = ""
         st.session_state["auth_challenge"] = None
+        st.session_state["auth_flow_account"] = ""
+        st.session_state["auth_flow_purpose"] = ""
 
     @classmethod
     def mark_tx_processed(cls, request_id: str, tx_hash: str) -> None:
