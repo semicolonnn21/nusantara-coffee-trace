@@ -24,6 +24,8 @@ def current_user() -> UserRecord | None:
     if user is not None:
         return user
 
+    if not SessionState.get("auth_verified", False):
+        return None
     wallet = SessionState.get("auth_wallet", "")
     if not wallet:
         return None
@@ -34,6 +36,11 @@ def current_user() -> UserRecord | None:
     if user is not None:
         SessionState.set_auth_user(user)
     return user
+
+
+def restore_authenticated_user() -> UserRecord | None:
+    """Rehydrate the approved session user before multipage navigation runs."""
+    return current_user()
 
 
 def require_authenticated_user() -> UserRecord:

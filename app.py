@@ -4,6 +4,7 @@ from config.constants import APP_NAME, APP_TAGLINE, APP_VERSION, ASSETS_DIR
 from config.settings import configure_page
 from services.batch_service import get_batch_service
 from services.blockchain import BlockchainError
+from services.authorization import restore_authenticated_user
 from ui.components import (
     load_styles,
     network_card,
@@ -17,6 +18,7 @@ from utils.state import SessionState, init_state
 configure_page()
 load_styles()
 init_state()
+restore_authenticated_user()
 
 st.logo(
     str(ASSETS_DIR / "logo.svg"),

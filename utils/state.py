@@ -11,6 +11,7 @@ _DEFAULTS = {
     "flash": None,
     "auth_user": None,
     "auth_wallet": "",
+    "auth_verified": False,
     "auth_challenge": None,
     "auth_notice": None,
 }
@@ -77,6 +78,7 @@ class SessionState:
     def set_auth_user(cls, user) -> None:
         st.session_state["auth_user"] = user
         st.session_state["auth_wallet"] = user.wallet_address if user else ""
+        st.session_state["auth_verified"] = bool(user)
 
     @classmethod
     def get_auth_user(cls):
@@ -86,6 +88,7 @@ class SessionState:
     def clear_auth(cls) -> None:
         st.session_state["auth_user"] = None
         st.session_state["auth_wallet"] = ""
+        st.session_state["auth_verified"] = False
         st.session_state["auth_challenge"] = None
 
     @classmethod

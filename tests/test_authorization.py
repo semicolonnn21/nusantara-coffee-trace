@@ -2,7 +2,12 @@ import unittest
 from unittest.mock import patch
 
 from services.auth_registry import UserRecord, UserRole, UserStatus
-from services.authorization import AuthorizationError, can_perform, current_user
+from services.authorization import (
+    AuthorizationError,
+    can_perform,
+    current_user,
+    restore_authenticated_user,
+)
 from utils.state import SessionState
 
 
@@ -29,11 +34,28 @@ class AuthorizationTests(unittest.TestCase):
         admin = user(UserRole.ADMIN)
         SessionState.set("auth_user", None)
         SessionState.set("auth_wallet", admin.wallet_address)
+        SessionState.set("auth_verified", True)
         registry = type("Registry", (), {"get_user": lambda self, wallet: admin})()
 
         with patch("services.authorization.configured_registry", return_value=registry):
             self.assertIs(current_user(), admin)
         self.assertIs(SessionState.get_auth_user(), admin)
+
+    def test_connected_wallet_without_verified_auth_cannot_rehydrate_user(self):
+        SessionState.set("auth_user", None)
+        SessionState.set("auth_wallet", user(UserRole.ADMIN).wallet_address)
+        SessionState.set("auth_verified", False)
+        self.assertIsNone(current_user())
+
+    def test_root_restore_rehydrates_verified_user(self):
+        admin = user(UserRole.ADMIN)
+        SessionState.set("auth_user", None)
+        SessionState.set("auth_wallet", admin.wallet_address)
+        SessionState.set("auth_verified", True)
+        registry = type("Registry", (), {"get_user": lambda self, wallet: admin})()
+
+        with patch("services.authorization.configured_registry", return_value=registry):
+            self.assertIs(restore_authenticated_user(), admin)
 
 
 if __name__ == "__main__":
