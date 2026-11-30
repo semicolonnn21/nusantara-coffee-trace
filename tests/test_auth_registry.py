@@ -1,10 +1,14 @@
 import unittest
+from unittest.mock import Mock
+from unittest.mock import patch
 
 from services.auth_registry import (
     AuthRegistry,
     RegistryError,
     UserRole,
     UserStatus,
+    SupabaseBackend,
+    UserRecord,
 )
 
 
@@ -79,6 +83,32 @@ class AuthRegistryTests(unittest.TestCase):
         user.role = UserRole.FARMER
         with self.assertRaises(RegistryError):
             AuthRegistry(initial_admin=ADMIN, backend=backend)
+
+    def test_supabase_write_error_is_reported_as_registry_error(self):
+        table = Mock()
+        table.upsert.return_value.execute.side_effect = RuntimeError("42501 permission denied")
+        backend = object.__new__(SupabaseBackend)
+        backend.table = table
+        user = UserRecord(WALLET, "Dewi", UserRole.FARMER, UserStatus.PENDING, "now", "now")
+
+        with self.assertRaisesRegex(RegistryError, "Supabase.*42501"):
+            backend.put(user)
+
+    def test_configured_registry_prefers_service_role_secret(self):
+        secrets = {
+            "SUPABASE_URL": "https://project.supabase.co",
+            "SUPABASE_SERVICE_ROLE_KEY": "service-role",
+            "SUPABASE_KEY": "anon-key",
+            "INITIAL_ADMIN_WALLET": ADMIN,
+        }
+        with patch("streamlit.secrets", secrets), patch(
+            "services.auth_registry.SupabaseBackend"
+        ) as backend, patch("services.auth_registry.AuthRegistry"):
+            from services.auth_registry import configured_registry
+
+            configured_registry()
+
+        backend.assert_called_once_with(secrets["SUPABASE_URL"], "service-role")
 
 
 if __name__ == "__main__":

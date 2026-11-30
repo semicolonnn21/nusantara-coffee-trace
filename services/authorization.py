@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from services.auth_registry import UserRecord, UserRole, UserStatus
+from services.auth_registry import UserRecord, UserRole, UserStatus, configured_registry
 from utils.state import SessionState
 
 
@@ -20,7 +20,20 @@ _ROLE_ACTIONS = {
 
 
 def current_user() -> UserRecord | None:
-    return SessionState.get_auth_user()
+    user = SessionState.get_auth_user()
+    if user is not None:
+        return user
+
+    wallet = SessionState.get("auth_wallet", "")
+    if not wallet:
+        return None
+    try:
+        user = configured_registry().get_user(wallet)
+    except Exception:
+        return None
+    if user is not None:
+        SessionState.set_auth_user(user)
+    return user
 
 
 def require_authenticated_user() -> UserRecord:

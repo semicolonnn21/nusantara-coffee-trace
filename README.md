@@ -59,9 +59,15 @@ disimpan di Supabase agar tidak hilang saat Community Cloud me-restart aplikasi.
 
 ```toml
 SUPABASE_URL = "https://your-project.supabase.co"
-SUPABASE_KEY = "your-server-side-supabase-key"
+SUPABASE_SERVICE_ROLE_KEY = "your-server-side-supabase-key"
 INITIAL_ADMIN_WALLET = "0x..."
 ```
+
+`SUPABASE_SERVICE_ROLE_KEY` diperlukan karena aplikasi server Streamlit perlu
+membaca dan memperbarui `auth_users` yang dilindungi Row Level Security. Jika
+Anda tetap memakai nama secret lama `SUPABASE_KEY`, nilainya harus berupa
+service-role/server-side key, bukan anon atau publishable key. Jangan pernah
+menaruh service-role key di kode browser atau frontend.
 
 3. Jangan commit nilai secrets atau private key ke repository.
 4. Admin awal otomatis dibuat sebagai akun `Admin` approved saat registry pertama

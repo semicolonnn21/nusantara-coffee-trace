@@ -9,7 +9,13 @@ registry = configured_registry()
 st.title("User approval")
 st.caption("Kelola akses akun berdasarkan wallet dan role yang diajukan.")
 
-for user in registry.list_users():
+try:
+    users = registry.list_users()
+except RegistryError as error:
+    st.error(str(error))
+    st.stop()
+
+for user in users:
     with st.container(border=True):
         left, right = st.columns([3, 1])
         with left:

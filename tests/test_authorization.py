@@ -1,7 +1,9 @@
 import unittest
+from unittest.mock import patch
 
 from services.auth_registry import UserRecord, UserRole, UserStatus
-from services.authorization import AuthorizationError, can_perform
+from services.authorization import AuthorizationError, can_perform, current_user
+from utils.state import SessionState
 
 
 def user(role, status=UserStatus.APPROVED):
@@ -9,6 +11,9 @@ def user(role, status=UserStatus.APPROVED):
 
 
 class AuthorizationTests(unittest.TestCase):
+    def tearDown(self):
+        SessionState.clear()
+
     def test_anonymous_and_unapproved_users_cannot_perform_actions(self):
         with self.assertRaises(AuthorizationError):
             can_perform(None, "view_traceability")
@@ -19,6 +24,16 @@ class AuthorizationTests(unittest.TestCase):
         self.assertFalse(can_perform(user(UserRole.RETAILER), "create_batch"))
         self.assertTrue(can_perform(user(UserRole.WAREHOUSE), "receive_shipment"))
         self.assertFalse(can_perform(user(UserRole.FARMER), "approve_users"))
+
+    def test_current_user_rehydrates_from_authenticated_wallet(self):
+        admin = user(UserRole.ADMIN)
+        SessionState.set("auth_user", None)
+        SessionState.set("auth_wallet", admin.wallet_address)
+        registry = type("Registry", (), {"get_user": lambda self, wallet: admin})()
+
+        with patch("services.authorization.configured_registry", return_value=registry):
+            self.assertIs(current_user(), admin)
+        self.assertIs(SessionState.get_auth_user(), admin)
 
 
 if __name__ == "__main__":

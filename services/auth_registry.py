@@ -236,17 +236,26 @@ class SupabaseBackend:
         self.table = create_client(url, key).table("auth_users")
 
     def get(self, wallet: str) -> UserRecord | None:
-        response = self.table.select("*").eq("wallet_address", wallet).limit(1).execute()
+        try:
+            response = self.table.select("*").eq("wallet_address", wallet).limit(1).execute()
+        except Exception as error:
+            raise RegistryError(f"Supabase gagal membaca user: {error}") from error
         rows = response.data or []
         return _record_from_dict(rows[0]) if rows else None
 
     def list(self) -> list[UserRecord]:
-        response = self.table.select("*").order("created_at").execute()
+        try:
+            response = self.table.select("*").order("created_at").execute()
+        except Exception as error:
+            raise RegistryError(f"Supabase gagal membaca daftar user: {error}") from error
         return [_record_from_dict(row) for row in (response.data or [])]
 
     def put(self, user: UserRecord) -> None:
         payload = asdict(user) | {"role": user.role.value, "status": user.status.value}
-        self.table.upsert(payload, on_conflict="wallet_address").execute()
+        try:
+            self.table.upsert(payload, on_conflict="wallet_address").execute()
+        except Exception as error:
+            raise RegistryError(f"Supabase gagal menyimpan user: {error}") from error
 
 
 def configured_registry(*, memory: bool = False, initial_admin: str | None = None) -> AuthRegistry:
@@ -260,6 +269,6 @@ def configured_registry(*, memory: bool = False, initial_admin: str | None = Non
             return os.getenv(name, "")
 
     url = secret("SUPABASE_URL")
-    key = secret("SUPABASE_KEY")
+    key = secret("SUPABASE_SERVICE_ROLE_KEY") or secret("SUPABASE_KEY")
     backend = SupabaseBackend(url, key) if url and key and not memory else None
     return AuthRegistry(memory=memory, initial_admin=initial_admin or secret("INITIAL_ADMIN_WALLET"), backend=backend)
