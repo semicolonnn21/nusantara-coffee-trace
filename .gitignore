@@ -1,0 +1,33 @@
+node_modules
+.env
+.env.*
+!.env.example
+
+# Python runtime and local environments
+blockchain/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Local auth registry and Streamlit runtime state
+.streamlit/auth_users.json
+.streamlit/secrets.toml
+
+# Agent/workspace scratch
+.superpowers/
+
+# Hardhat files
+/cache
+/artifacts
+
+# TypeChain files
+/typechain
+/typechain-types
+
+# solidity-coverage files
+/coverage
+/coverage.json
+
+# Hardhat Ignition default folder for deployments against a local node
+ignition/deployments/chain-31337

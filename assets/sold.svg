@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <defs>
+    <linearGradient id="gradSold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#315C43;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#66865A;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- Meja -->
+  <rect x="180" y="260" width="240" height="20" rx="4" fill="#79513A" />
+  <rect x="260" y="280" width="80" height="4" rx="2" fill="#5A3825" />
+  <!-- Cangkir kopi -->
+  <path d="M280 180 Q300 140 320 180 L340 260 L260 260 Z" fill="#FFFEFA" />
+  <path d="M260 180 Q280 140 300 180" stroke="#79513A" stroke-width="3" fill="none" />
+  <!-- Kopi dalam cangkir -->
+  <ellipse cx="300" cy="190" rx="35" ry="8" fill="#79513A" />
+  <path d="M265 190 Q300 170 335 190" stroke="#5A3825" stroke-width="2" fill="none" opacity="0.5" />
+  <!-- Uap -->
+  <path d="M290 180 Q280 140 270 110" stroke="#8B8178" stroke-width="3" fill="none" opacity="0.5" />
+  <path d="M310 180 Q300 130 290 100" stroke="#8B8178" stroke-width="3" fill="none" opacity="0.5" />
+  <!-- Checklist -->
+  <path d="M420 160 L440 180 L470 140" stroke="#315C43" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="420" cy="160" r="6" fill="#315C43" />
+  <!-- Biji kopi di sekitar -->
+  <ellipse cx="220" cy="320" rx="10" ry="6" fill="#2B1D16" />
+  <ellipse cx="380" cy="320" rx="10" ry="6" fill="#2B1D16" />
+  <ellipse cx="520" cy="280" rx="10" ry="6" fill="#2B1D16" />
+</svg>

@@ -1,0 +1,18 @@
+<svg width="300" height="190" viewBox="0 0 300 190" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi belum ada batch kopi">
+  <circle cx="150" cy="98" r="78" fill="#C08552" fill-opacity=".08"/>
+  <circle cx="150" cy="98" r="64" stroke="#C08552" stroke-opacity=".3" stroke-dasharray="3 8"/>
+  <path d="M92 112h116l-10 50H102l-10-50Z" fill="#E7D8C7" fill-opacity=".5" stroke="#8A5A2B" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M92 112h116M112 112l8 50M188 112l-8 50M132 112l4 50M168 112l-4 50" stroke="#8A5A2B" stroke-opacity=".45" stroke-width="1.6"/>
+  <path d="M104 96c0-22 18-40 40-40h12c22 0 40 18 40 40" stroke="#5F8C6E" stroke-width="2.2" stroke-linecap="round"/>
+  <rect x="122" y="74" width="56" height="34" rx="8" fill="#FAF6F0" fill-opacity=".9" stroke="#C08552" stroke-opacity=".65"/>
+  <path d="M136 86h28M136 94h18" stroke="#8A5A2B" stroke-width="2" stroke-linecap="round"/>
+  <g transform="rotate(-18 150 54)">
+    <ellipse cx="150" cy="54" rx="7" ry="10" fill="#8A5A2B" fill-opacity=".55"/>
+    <path d="M150 45c-3 3-3 5 0 9s3 6 0 9" stroke="#FAF6F0" stroke-opacity=".7" stroke-width="1.4" stroke-linecap="round"/>
+  </g>
+  <g fill="#C08552" fill-opacity=".5">
+    <circle cx="74" cy="86" r="3"/>
+    <circle cx="226" cy="74" r="2.5"/>
+    <circle cx="218" cy="132" r="2"/>
+  </g>
+</svg>

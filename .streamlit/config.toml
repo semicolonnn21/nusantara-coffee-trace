@@ -1,0 +1,70 @@
+[theme]
+base = "light"
+font = "Plus Jakarta Sans:https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+headingFont = "Playfair Display:https://fonts.googleapis.com/css2?family=Playfair+Display:opsz,wght@5..120,500;5..120,600;5..120,700&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+baseRadius = "12px"
+buttonRadius = "10px"
+showWidgetBorder = true
+showSidebarBorder = false
+paddingTop = "1rem"
+paddingBottom = "2.5rem"
+headingFontSizes = ["2.4rem", "1.8rem", "1.45rem", "1.2rem", "1rem", "0.875rem"]
+headingFontWeights = [600, 600, 600, 600, 500, 500]
+metricValueFontSize = "2rem"
+metricValueFontWeight = 600
+linkUnderline = false
+
+[theme.light]
+primaryColor = "#315C43"
+backgroundColor = "#F7F3EA"
+secondaryBackgroundColor = "#FFFEFA"
+textColor = "#2B1D16"
+linkColor = "#66865A"
+codeBackgroundColor = "#FFFEFA"
+codeTextColor = "#2B1D16"
+borderColor = "#E8DDCC"
+dataframeBorderColor = "#E8DDCC"
+dataframeHeaderBackgroundColor = "#2B1D16"
+dataframeHeaderTextColor = "#F7F3EA"
+chartCategoricalColors = ["#315C43", "#66865A", "#477B9D", "#C58B36", "#79513A", "#C49A54", "#8B8178"]
+
+[theme.light.sidebar]
+backgroundColor = "#2B1D16"
+secondaryBackgroundColor = "#5A3825"
+textColor = "#F7F3EA"
+primaryColor = "#C49A54"
+linkColor = "#E8DDCC"
+borderColor = "#4B382D"
+codeBackgroundColor = "#5A3825"
+codeTextColor = "#F7F3EA"
+
+[theme.dark]
+primaryColor = "#315C43"
+backgroundColor = "#15110E"
+secondaryBackgroundColor = "#211A15"
+textColor = "#F7F3EA"
+linkColor = "#D8A26F"
+codeBackgroundColor = "#211A15"
+codeTextColor = "#F7F3EA"
+borderColor = "#3A2E26"
+dataframeBorderColor = "#3A2E26"
+dataframeHeaderBackgroundColor = "#2B1D16"
+dataframeHeaderTextColor = "#F7F3EA"
+chartCategoricalColors = ["#B7A99C", "#A9B77D", "#D08A6A", "#7FA6A3", "#B08C7E", "#C99A63", "#C08552"]
+
+[theme.dark.sidebar]
+backgroundColor = "#2B1D16"
+secondaryBackgroundColor = "#3E2723"
+textColor = "#F3EAE0"
+primaryColor = "#8A5A2B"
+linkColor = "#E7D8C7"
+borderColor = "#4B382D"
+codeBackgroundColor = "#3E2723"
+codeTextColor = "#F3EAE0"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false

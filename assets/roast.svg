@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <defs>
+    <linearGradient id="gradRoast" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#79513A;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#5A3825;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- Mesin pemanggangan -->
+  <rect x="180" y="140" width="240" height="120" rx="12" fill="#2B1D16" />
+  <rect x="200" y="160" width="200" height="40" rx="6" fill="#3A2E26" />
+  <!-- Tongkat panen -->
+  <rect x="240" y="120" width="120" height="20" rx="4" fill="#79513A" />
+  <!-- Biji kopi dalam tongkat -->
+  <ellipse cx="260" cy="130" rx="10" ry="6" fill="#2B1D16" />
+  <ellipse cx="290" cy="130" rx="10" ry="6" fill="#2B1D16" />
+  <ellipse cx="320" cy="130" rx="10" ry="6" fill="#2B1D16" />
+  <ellipse cx="350" cy="130" rx="10" ry="6" fill="#2B1D16" />
+  <!-- Asap -->
+  <path d="M240 140 Q220 100 200 80" stroke="#8B8178" stroke-width="4" fill="none" opacity="0.6" />
+  <path d="M300 140 Q280 90 260 70" stroke="#8B8178" stroke-width="4" fill="none" opacity="0.6" />
+  <path d="M360 140 Q340 100 320 80" stroke="#8B8178" stroke-width="4" fill="none" opacity="0.6" />
+  <!-- Api di bawah -->
+  <path d="M210 260 Q230 220 250 260 Q270 220 290 260" stroke="#E8D4A9" stroke-width="6" fill="none" />
+  <path d="M220 260 Q240 210 260 260 Q280 210 300 260" stroke="#C49A54" stroke-width="4" fill="none" />
+  <path d="M230 260 Q250 190 270 260" stroke="#E8D4A9" stroke-width="3" fill="none" opacity="0.7" />
+  <!-- Biji yang sudah matang -->
+  <ellipse cx="420" cy="200" rx="14" ry="8" fill="#79513A" />
+  <ellipse cx="450" cy="200" rx="14" ry="8" fill="#79513A" />
+</svg>

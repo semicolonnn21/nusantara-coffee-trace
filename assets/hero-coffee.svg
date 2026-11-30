@@ -1,0 +1,56 @@
+<svg viewBox="0 0 560 380" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi rantai pasok kopi dari kebun ke cangkir">
+  <defs>
+    <linearGradient id="heroCup" x1="190" y1="210" x2="390" y2="330" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E7D8C7"/>
+      <stop offset="1" stop-color="#C08552"/>
+    </linearGradient>
+    <linearGradient id="heroLeaf" x1="90" y1="260" x2="220" y2="360" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7A8B5A"/>
+      <stop offset="1" stop-color="#4E7C7A"/>
+    </linearGradient>
+    <radialGradient id="heroGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(286 196) rotate(90) scale(180)">
+      <stop stop-color="#C08552" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#C08552" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="286" cy="196" r="180" fill="url(#heroGlow)"/>
+  <circle cx="286" cy="196" r="146" stroke="#C08552" stroke-opacity=".26" stroke-dasharray="2 8"/>
+  <path d="M44 294c54-8 78-54 126-58 50-4 62 38 112 30 43-7 56-47 101-67 34-15 65-20 112-23" stroke="#E7D8C7" stroke-opacity=".28" stroke-width="1.6" stroke-linecap="round"/>
+  <g fill="#C08552">
+    <circle cx="44" cy="294" r="5"/>
+    <circle cx="170" cy="236" r="6"/>
+    <circle cx="282" cy="266" r="5"/>
+    <circle cx="383" cy="199" r="6"/>
+    <circle cx="495" cy="176" r="5"/>
+  </g>
+  <g stroke="#E7D8C7" stroke-opacity=".5" stroke-width="1.4">
+    <circle cx="44" cy="294" r="11"/>
+    <circle cx="170" cy="236" r="12"/>
+    <circle cx="282" cy="266" r="11"/>
+    <circle cx="383" cy="199" r="12"/>
+    <circle cx="495" cy="176" r="11"/>
+  </g>
+  <path d="M232 214c-16-22-12-46 9-58M278 206c-20-28-16-59 10-74M326 198c-15-22-10-48 11-59" stroke="#E7D8C7" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="286" cy="326" rx="112" ry="16" fill="#2B1D16"/>
+  <ellipse cx="286" cy="320" rx="112" ry="16" fill="#E7D8C7" fill-opacity=".18" stroke="#E7D8C7" stroke-opacity=".4"/>
+  <path d="M206 254h160v48c0 23-18 42-41 42h-78c-23 0-41-19-41-42v-48Z" fill="url(#heroCup)" fill-opacity=".92"/>
+  <path d="M366 268h16c20 0 36 16 36 36s-16 36-36 36h-20" stroke="#C08552" stroke-width="8" stroke-linecap="round"/>
+  <path d="M206 254h160" stroke="#2B1D16" stroke-opacity=".28" stroke-width="2"/>
+  <path d="M232 274c0 24 18 44 42 48" stroke="#2B1D16" stroke-opacity=".22" stroke-width="2" stroke-linecap="round"/>
+  <g fill="#2B1D16" fill-opacity=".42">
+    <ellipse cx="248" cy="286" rx="16" ry="9" transform="rotate(-18 248 286)"/>
+    <ellipse cx="298" cy="300" rx="20" ry="11" transform="rotate(12 298 300)"/>
+    <ellipse cx="334" cy="279" rx="13" ry="8" transform="rotate(-8 334 279)"/>
+  </g>
+  <g stroke="url(#heroLeaf)" stroke-width="2.4" stroke-linecap="round">
+    <path d="M94 338c18-42 54-66 100-72"/>
+    <path d="M123 308c-4-24 6-43 27-54 7 25-2 44-27 54Z" fill="#7A8B5A" fill-opacity=".18"/>
+    <path d="M153 285c4-22 18-37 41-43-1 25-15 39-41 43Z" fill="#4E7C7A" fill-opacity=".16"/>
+    <path d="M98 326c-20-9-31-25-32-49 23 7 34 23 32 49Z" fill="#7A8B5A" fill-opacity=".2"/>
+  </g>
+  <g fill="#E7D8C7" fill-opacity=".45">
+    <circle cx="438" cy="286" r="3"/>
+    <circle cx="464" cy="266" r="2"/>
+    <circle cx="420" cy="314" r="2"/>
+  </g>
+</svg>

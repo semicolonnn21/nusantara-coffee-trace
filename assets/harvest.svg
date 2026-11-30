@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <defs>
+    <linearGradient id="gradHarvest" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#315C43;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#66865A;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- Tanah -->
+  <rect x="0" y="280" width="600" height="120" fill="#79513A" />
+  <!-- Batang kopi -->
+  <path d="M280 280 Q300 200 320 280" stroke="#5A3825" stroke-width="14" fill="none" stroke-linecap="round" />
+  <path d="M300 260 Q320 180 340 260" stroke="#5A3825" stroke-width="14" fill="none" stroke-linecap="round" />
+  <!-- Daun -->
+  <path d="M300 200 L270 160 Q250 140 270 120 L300 140 Z" fill="url(#gradHarvest)" />
+  <path d="M320 200 L350 160 Q370 140 350 120 L320 140 Z" fill="url(#gradHarvest)" />
+  <!-- Biji kopi -->
+  <ellipse cx="300" cy="130" rx="12" ry="7" fill="#2B1D16" />
+  <ellipse cx="340" cy="130" rx="12" ry="7" fill="#2B1D16" />
+  <ellipse cx="290" cy="150" rx="12" ry="7" fill="#2B1D16" />
+  <!-- Petani (siluet sederhana) -->
+  <circle cx="220" cy="190" r="18" fill="#3A2E26" />
+  <path d="M202 208 L220 230 L238 208" stroke="#5A3825" stroke-width="10" fill="none" stroke-linecap="round" />
+  <path d="M220 230 L220 270" stroke="#3A2E26" stroke-width="8" fill="none" stroke-linecap="round" />
+  <!-- Taruh biji -->
+  <path d="M200 220 Q210 200 220 220" stroke="#2B1D16" stroke-width="3" fill="none" />
+  <!-- Garis jejak -->
+  <path d="M220 280 L220 300" stroke="#C49A54" stroke-width="2" fill="none" stroke-dasharray="4,4" />
+</svg>
