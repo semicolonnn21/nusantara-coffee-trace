@@ -99,6 +99,12 @@ CONTRACT_ADDRESS = "0x..."
 benar-benar sudah di-deploy ke Sepolia. Aplikasi akan menolak RPC yang
 terhubung ke chain selain `11155111` atau address kontrak yang tidak valid.
 
+Pembacaan event on-chain dipotong menjadi rentang kecil karena Alchemy free tier
+membatasi `eth_getLogs` hingga 10 blok per permintaan. Aplikasi mencari blok
+deploy secara otomatis. Jika ingin mempercepat, tambahkan `DEPLOY_BLOCK` pada
+Secrets dengan nomor blok deploy. `ETH_GETLOGS_CHUNK_SIZE` boleh diatur jika
+provider Anda mengizinkan rentang lebih besar (default 10).
+
 Streamlit tidak memerlukan `DEPLOYER_PRIVATE_KEY` atau `PRIVATE_KEY`. Transaksi
 operasional dibuat untuk dikonfirmasi oleh MetaMask pengguna. Private key hanya
 digunakan secara lokal oleh script deploy/seed dan tidak boleh masuk repository

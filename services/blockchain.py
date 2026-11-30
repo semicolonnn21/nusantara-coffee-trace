@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -76,6 +77,76 @@ def get_runtime_config() -> dict[str, object]:
         if production
         else ARTIFACT_PATH,
     }
+
+
+def get_event_chunk_size() -> int:
+    default = 10 if get_runtime_config()["production"] else 1000
+    raw = _secret("ETH_GETLOGS_CHUNK_SIZE") or os.getenv("ETH_GETLOGS_CHUNK_SIZE", "")
+    try:
+        size = int(str(raw).strip()) if str(raw).strip() else default
+    except ValueError:
+        size = default
+    return max(1, min(size, 10000))
+
+
+def rpc_error_message(error: Exception) -> str:
+    """Return the RPC error detail without leaking the endpoint URL or API key."""
+    response = getattr(error, "response", None)
+    if response is not None:
+        try:
+            detail = response.json().get("error", {}).get("message")
+            if detail:
+                return str(detail)
+        except Exception:
+            pass
+    message = re.sub(r"\s+for url:\s+\S.*$", "", str(error))
+    return re.sub(r"https?://\S+", "<rpc-url>", message).strip()
+
+
+def _has_contract_code(w3: Web3, address: str, block_number: int) -> bool:
+    try:
+        code = w3.eth.get_code(
+            Web3.to_checksum_address(address),
+            block_identifier=block_number,
+        )
+    except Exception:
+        return False
+    return bool(code)
+
+
+@lru_cache(maxsize=8)
+def find_contract_deploy_block(rpc_url: str, address: str) -> int:
+    """Find the first block where the contract has code, without a configured hint."""
+    w3 = get_web3(rpc_url)
+    low, high = 0, int(w3.eth.block_number)
+    if not _has_contract_code(w3, address, high):
+        raise ContractNotFoundError(
+            "Kontrak tidak ditemukan pada alamat yang dikonfigurasi."
+        )
+    while low < high:
+        middle = (low + high) // 2
+        if _has_contract_code(w3, address, middle):
+            high = middle
+        else:
+            low = middle + 1
+    return low
+
+
+def get_event_start_block(w3: Web3, address: str | None = None) -> int:
+    config = get_runtime_config()
+    if not config["production"]:
+        return int(get_deployment().get("blockNumber", 0) or 0)
+
+    configured = _secret("DEPLOY_BLOCK") or os.getenv("DEPLOY_BLOCK", "")
+    if str(configured).strip():
+        try:
+            return max(0, int(str(configured).strip()))
+        except ValueError:
+            pass
+    return find_contract_deploy_block(
+        str(config["rpc_url"]),
+        str(address or config["contract_address"]),
+    )
 
 
 def validate_chain_id(chain_id: int, expected_chain_id: int | None) -> None:

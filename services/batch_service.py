@@ -1,10 +1,18 @@
+from functools import lru_cache
 from typing import Any
 
 from web3 import Web3
 from web3.contract import Contract
 
 from config.constants import EVENT_META, STATUS_LABELS, STATUS_NAMES
-from services.blockchain import get_deployment, get_rpc_url, get_web3, load_contract
+from services.blockchain import (
+    get_event_chunk_size,
+    get_event_start_block,
+    get_rpc_url,
+    get_web3,
+    load_contract,
+    rpc_error_message,
+)
 
 
 def _clean_value(value):
@@ -40,6 +48,7 @@ class BatchService:
         return self._contract_address
 
     def reset(self) -> None:
+        self._cached_contract_logs.cache_clear()
         self._w3 = None
         self._contract = None
         self._contract_address = None
@@ -121,6 +130,30 @@ class BatchService:
             cache[block_number] = int(block["timestamp"])
         return cache[block_number]
 
+    @lru_cache(maxsize=8)
+    def _cached_contract_logs(
+        self,
+        from_block: int,
+        bucket: int,
+        chunk_size: int,
+    ) -> tuple:
+        end_block = min((bucket + 1) * chunk_size - 1, int(self.w3.eth.block_number))
+        logs = []
+        current = int(from_block)
+        while current <= end_block:
+            stop = min(current + chunk_size - 1, end_block)
+            logs.extend(
+                self.w3.eth.get_logs(
+                    {
+                        "address": self.contract_address,
+                        "fromBlock": current,
+                        "toBlock": stop,
+                    }
+                )
+            )
+            current = stop + 1
+        return tuple(logs)
+
     def _event_rows(
         self,
         event_name: str,
@@ -132,30 +165,38 @@ class BatchService:
         if event_class is None:
             return []
 
-        deployment = get_deployment()
         if from_block is None:
-            from_block = int(deployment.get("blockNumber", 0) or 0)
-
+            from_block = get_event_start_block(self.w3, self.contract_address)
+        from_block = int(from_block)
         if isinstance(to_block, str) and to_block == "latest":
             to_block = int(self.w3.eth.block_number)
+        to_block = int(to_block)
 
+        chunk_size = get_event_chunk_size()
+        bucket = to_block // chunk_size
         try:
-            logs = event_class().get_logs(
-                from_block=int(from_block),
-                to_block=int(to_block),
-            )
+            all_logs = self._cached_contract_logs(from_block, bucket, chunk_size)
+            topic = Web3.to_bytes(hexstr=str(event_class().topic))
+            logs = [
+                log
+                for log in all_logs
+                if int(log["blockNumber"]) <= to_block
+                and log["topics"]
+                and bytes(log["topics"][0]) == topic
+            ]
         except Exception as error:
             raise RuntimeError(
-                f"Gagal membaca event {event_name}: {error}"
+                f"Gagal membaca event {event_name}: {rpc_error_message(error)}"
             ) from error
 
         timestamp_cache: dict[int, int] = {}
         rows = []
 
         for log in logs:
+            decoded = event_class().process_log(log)
             args = {
                 key: _clean_value(value)
-                for key, value in dict(log["args"]).items()
+                for key, value in dict(decoded["args"]).items()
             }
             event_token_id = args.get("tokenId")
 
