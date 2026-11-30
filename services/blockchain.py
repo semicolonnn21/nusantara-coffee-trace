@@ -3,6 +3,7 @@ import os
 from functools import lru_cache
 from pathlib import Path
 
+import streamlit as st
 from web3 import Web3
 from web3.contract import Contract
 
@@ -43,9 +44,50 @@ class InvalidPrivateKeyError(BlockchainError):
 ConnectionError = BlockchainConnectionError
 
 
+def _secret(name: str) -> str:
+    try:
+        value = st.secrets.get(name, "")
+    except Exception:
+        value = ""
+    return str(value).strip() if value else ""
+
+
+def get_runtime_config() -> dict[str, object]:
+    sepolia_rpc_url = _secret("SEPOLIA_RPC_URL")
+    contract_address = _secret("CONTRACT_ADDRESS")
+    production = bool(sepolia_rpc_url or contract_address)
+
+    if production and not sepolia_rpc_url:
+        raise BlockchainConnectionError(
+            "SEPOLIA_RPC_URL belum diatur pada Streamlit Secrets."
+        )
+    if production and not contract_address:
+        raise ContractNotFoundError(
+            "CONTRACT_ADDRESS belum diatur pada Streamlit Secrets."
+        )
+
+    deployment = get_deployment() if not production else {}
+    return {
+        "production": production,
+        "rpc_url": sepolia_rpc_url if production else RPC_URL,
+        "contract_address": contract_address if production else deployment["address"],
+        "expected_chain_id": 11155111 if production else deployment.get("chainId"),
+        "abi_path": PROJECT_DIR / "contracts" / "CoffeeTraceability.json"
+        if production
+        else ARTIFACT_PATH,
+    }
+
+
+def validate_chain_id(chain_id: int, expected_chain_id: int | None) -> None:
+    if expected_chain_id is not None and int(chain_id) != int(expected_chain_id):
+        raise BlockchainConnectionError(
+            f"RPC terhubung ke chain ID {chain_id}, bukan {expected_chain_id}."
+        )
+
+
 @lru_cache(maxsize=4)
 def get_web3(rpc_url: str | None = None) -> Web3:
-    url = (rpc_url or RPC_URL).strip()
+    url = (rpc_url or str(get_runtime_config()["rpc_url"])).strip()
     w3 = Web3(
         Web3.HTTPProvider(
             url,
@@ -58,6 +100,10 @@ def get_web3(rpc_url: str | None = None) -> Web3:
             f"Tidak dapat terhubung ke jaringan blockchain di {url}. "
             "Pastikan Hardhat node sudah berjalan."
         )
+
+    if rpc_url is None:
+        config = get_runtime_config()
+        validate_chain_id(w3.eth.chain_id, config["expected_chain_id"])
 
     return w3
 
@@ -85,15 +131,15 @@ def get_deployment() -> dict:
 
 
 def load_contract(w3: Web3) -> tuple[Contract, str]:
-    if not ARTIFACT_PATH.exists():
+    config = get_runtime_config()
+    abi_path = Path(config["abi_path"])
+    if not abi_path.exists():
         raise ContractNotFoundError(
-            "Artifact smart contract tidak ditemukan. Jalankan npx hardhat compile."
+            "ABI smart contract tidak ditemukan. Pastikan contracts/CoffeeTraceability.json tersedia."
         )
 
-    deployment = get_deployment()
-
     try:
-        with open(ARTIFACT_PATH, "r", encoding="utf-8") as file:
+        with open(abi_path, "r", encoding="utf-8") as file:
             artifact = json.load(file)
     except (json.JSONDecodeError, OSError) as error:
         raise ContractNotFoundError(
@@ -101,10 +147,10 @@ def load_contract(w3: Web3) -> tuple[Contract, str]:
         ) from error
 
     try:
-        address = Web3.to_checksum_address(deployment["address"])
+        address = Web3.to_checksum_address(str(config["contract_address"]))
     except (ValueError, TypeError) as error:
         raise ContractNotFoundError(
-            "Alamat kontrak pada deployment.json tidak valid."
+            "Alamat kontrak pada konfigurasi runtime tidak valid."
         ) from error
 
     abi = artifact.get("abi")
@@ -112,6 +158,7 @@ def load_contract(w3: Web3) -> tuple[Contract, str]:
         raise ContractNotFoundError("ABI smart contract tidak tersedia.")
 
     try:
+        validate_chain_id(w3.eth.chain_id, config["expected_chain_id"])
         if len(w3.eth.get_code(address)) == 0:
             raise ContractNotFoundError(
                 "Smart contract tidak ditemukan pada alamat deployment. "

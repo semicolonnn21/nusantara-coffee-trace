@@ -67,6 +67,34 @@ INITIAL_ADMIN_WALLET = "0x..."
 4. Admin awal otomatis dibuat sebagai akun `Admin` approved saat registry pertama
    kali dibuka. Form register publik tidak menyediakan role `Admin`.
 
+## Konfigurasi Blockchain Community Cloud
+
+Untuk deployment Streamlit Community Cloud, aplikasi membaca konfigurasi
+production dari Streamlit Secrets dan terhubung ke Sepolia (chain ID
+`11155111`). ABI yang digunakan adalah file yang di-commit di
+`contracts/CoffeeTraceability.json`; folder Hardhat `artifacts/` tidak diperlukan
+oleh aplikasi production.
+
+Tambahkan secrets berikut:
+
+```toml
+SEPOLIA_RPC_URL = "https://sepolia..."
+CONTRACT_ADDRESS = "0x..."
+```
+
+`CONTRACT_ADDRESS` harus merupakan address kontrak `CoffeeTraceability` yang
+benar-benar sudah di-deploy ke Sepolia. Aplikasi akan menolak RPC yang
+terhubung ke chain selain `11155111` atau address kontrak yang tidak valid.
+
+Streamlit tidak memerlukan `DEPLOYER_PRIVATE_KEY` atau `PRIVATE_KEY`. Transaksi
+operasional dibuat untuk dikonfirmasi oleh MetaMask pengguna. Private key hanya
+digunakan secara lokal oleh script deploy/seed dan tidak boleh masuk repository
+atau Streamlit Secrets.
+
+Saat development lokal, jika kedua secret production tersebut tidak tersedia,
+aplikasi tetap menggunakan `RPC_URL` dari `.env` dan address dari
+`deployment.json`.
+
 Untuk development tanpa Supabase, gunakan `AuthRegistry(memory=True,
 initial_admin="0x...")` pada test atau skrip lokal. Backend file lokal bukan
 pilihan persistence untuk deployment Community Cloud.
