@@ -165,7 +165,7 @@ def status_badge(status: int | str, label: str | None = None) -> str:
         text = label or meta["label"]
 
     return (
-        f'<span class="coffee-status" style="--status-color:{color}">'
+        f'<span class="coffee-status coffee-badge" style="--status-color:{color}">'
         '<span class="coffee-status-dot"></span>'
         f"{escape(text)}</span>"
     )

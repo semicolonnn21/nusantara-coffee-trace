@@ -79,6 +79,13 @@ class VisualSystemTests(unittest.TestCase):
             batch_table([])
         self.assertIn("coffee-batch-table", render.call_args.args[0])
 
+    def test_detail_form_and_admin_have_polish_tokens(self):
+        css = (ROOT / "ui" / "styles.css").read_text(encoding="utf-8")
+        for selector in (".coffee-stepper", ".coffee-badge", ".coffee-form-grid"):
+            self.assertIn(selector, css)
+        self.assertIn("@media (max-width: 640px)", css)
+        self.assertNotRegex(css, r"\.coffee-step-label\s*\{[^}]*display:\s*none")
+
     def test_search_filters_keep_visible_labels(self):
         for page in ("daftar_batch.py", "transaksi.py"):
             with self.subTest(page=page):

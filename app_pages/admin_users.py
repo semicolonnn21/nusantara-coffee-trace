@@ -32,7 +32,7 @@ for user in users:
             st.caption(f"Status: {_STATUS_LABELS.get(user.status, user.status.value)}")
         with right:
             if user.status is UserStatus.PENDING:
-                if st.button("Setujui", key=f"approve_{user.wallet_address}", icon=":material/check:"):
+                if st.button("Setujui", key=f"approve_{user.wallet_address}", icon=":material/check:", type="primary"):
                     try:
                         registry.approve(user.wallet_address, admin.wallet_address)
                         SessionState.set_flash(f"Akses {user.display_name} disetujui.")

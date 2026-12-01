@@ -8,7 +8,7 @@ def render_status_badge(status: int) -> str:
     color = STATUS_COLORS.get(status_name, STATUS_COLORS["UNKNOWN"])
 
     return f"""
-    <span class="coffee-status" style="background-color: {color}20; color: {color}; border: 1px solid {color};">
+    <span class="coffee-status coffee-badge" style="background-color: {color}20; color: {color}; border: 1px solid {color};">
         {status_name}
     </span>
     """
@@ -19,7 +19,7 @@ def render_batch_card(batch: dict, show_owner: bool = True, clickable: bool = Fa
     color = STATUS_COLORS.get(status_name, STATUS_COLORS["UNKNOWN"])
 
     badge_html = f"""
-    <span class="coffee-status" style="background-color: {color}20; color: {color}; border: 1px solid {color};">
+    <span class="coffee-status coffee-badge" style="background-color: {color}20; color: {color}; border: 1px solid {color};">
         {status_name}
     </span>
     """
@@ -89,7 +89,7 @@ def render_compact_batch_info(batch: dict):
         <span style="color: #8B8178;">|</span>
         <span>{batch['quantity']} kg</span>
         <span style="color: #8B8178;">|</span>
-        <span class="coffee-status" style="background-color: {color}20; color: {color}; border: 1px solid {color};">
+        <span class="coffee-status coffee-badge" style="background-color: {color}20; color: {color}; border: 1px solid {color};">
             {status_name}
         </span>
     </div>
