@@ -99,11 +99,24 @@ CONTRACT_ADDRESS = "0x..."
 benar-benar sudah di-deploy ke Sepolia. Aplikasi akan menolak RPC yang
 terhubung ke chain selain `11155111` atau address kontrak yang tidak valid.
 
-Pembacaan event on-chain dipotong menjadi rentang kecil karena Alchemy free tier
-membatasi `eth_getLogs` hingga 10 blok per permintaan. Aplikasi mencari blok
-deploy secara otomatis. Jika ingin mempercepat, tambahkan `DEPLOY_BLOCK` pada
-Secrets dengan nomor blok deploy. `ETH_GETLOGS_CHUNK_SIZE` boleh diatur jika
-provider Anda mengizinkan rentang lebih besar (default 10).
+Pembacaan event on-chain dipotong menjadi rentang kecil. Nilai
+`ETH_GETLOGS_CHUNK_SIZE` harus mengikuti batas provider: Alchemy free tier hanya
+mengizinkan 10 blok per `eth_getLogs`, sedangkan publicnode mengizinkan rentang
+lebih besar. Aplikasi mencari blok deploy secara otomatis; `DEPLOY_BLOCK` bisa
+ditambahkan untuk melewati pencarian tersebut.
+
+Konfigurasi yang disarankan agar pembacaan tidak menghabiskan kuota Alchemy:
+
+```toml
+SEPOLIA_RPC_URL = "https://ethereum-sepolia-rpc.publicnode.com"
+CONTRACT_ADDRESS = "0x..."
+ETH_GETLOGS_CHUNK_SIZE = "1000"
+DEPLOY_BLOCK = "12243616"
+```
+
+Endpoint aplikasi bersifat read-only; transaksi tetap dikonfirmasi melalui
+MetaMask pada network Sepolia. Tidak ada failover otomatis — jika publicnode
+gangguan, aplikasi ikut gangguan sampai endpoint diperbaiki atau diganti.
 
 Streamlit tidak memerlukan `DEPLOYER_PRIVATE_KEY` atau `PRIVATE_KEY`. Transaksi
 operasional dibuat untuk dikonfirmasi oleh MetaMask pengguna. Private key hanya
