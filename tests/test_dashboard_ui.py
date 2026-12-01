@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
 
-from ui.components import hero, kpi_card
+from ui.components import batch_table, hero, kpi_card
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -69,6 +69,15 @@ class VisualSystemTests(unittest.TestCase):
         self.assertNotRegex(css, r"\.coffee-step-label\s*\{\s*display:\s*none")
         self.assertIn(".coffee-activity-time", css)
         self.assertIn("overflow-wrap: anywhere", css)
+
+    def test_dashboard_has_compact_batch_table(self):
+        dashboard = (ROOT / "app_pages" / "dashboard.py").read_text(encoding="utf-8")
+        self.assertIn("Batch terbaru", dashboard)
+        self.assertIn("Lihat semua →", dashboard)
+        self.assertIn("batch_table(", dashboard)
+        with patch("ui.components.st.html") as render:
+            batch_table([])
+        self.assertIn("coffee-batch-table", render.call_args.args[0])
 
     def test_search_filters_keep_visible_labels(self):
         for page in ("daftar_batch.py", "transaksi.py"):

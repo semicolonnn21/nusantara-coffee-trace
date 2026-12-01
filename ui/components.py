@@ -5,6 +5,7 @@ import streamlit as st
 
 from services.blockchain import get_runtime_config
 from ui.network import network_label, offline_hint
+from utils.state import SessionState
 
 from config.constants import (
     ACTION_META,
@@ -396,6 +397,48 @@ def detail_item(label: str, value_html: str) -> None:
         f'<div style="color:var(--color-text-primary);font-size:.88rem;line-height:1.45">{value_html}</div>'
         "</div>"
     )
+
+
+def batch_table(rows: list[dict], *, limit: int = 6) -> None:
+    """Compact batch overview with a real 'Buka' action on every row."""
+    st.html(
+        '<div class="coffee-batch-table">'
+        '<div class="coffee-batch-table-head">'
+        f'<span>{escape("Batch")}</span><span>{escape("Status")}</span><span>{escape("Aksi")}</span>'
+        "</div>"
+    )
+    if not rows:
+        st.html(
+            '<div class="coffee-batch-table-empty">'
+            "Belum ada batch yang tercatat di jaringan ini."
+            "</div></div>"
+        )
+        return
+
+    for batch in list(rows)[:limit]:
+        token_id = int(batch["token_id"])
+        cols = st.columns([2.4, 1.1, 0.7], vertical_alignment="center")
+        with cols[0]:
+            st.markdown(
+                f'<span class="coffee-batch-table-id">#{token_id}</span> '
+                f'<strong>{escape(str(batch.get("coffee_name", "")))}</strong>',
+                unsafe_allow_html=True,
+            )
+        with cols[1]:
+            st.markdown(
+                status_badge(int(batch.get("status", 0))),
+                unsafe_allow_html=True,
+            )
+        with cols[2]:
+            if st.button(
+                "Buka",
+                key=f"batch_table_open_{token_id}",
+                icon=":material/arrow_forward:",
+                width="stretch",
+            ):
+                SessionState.set_selected_token(token_id)
+                st.switch_page("app_pages/detail_kopi.py")
+    st.html("</div>")
 
 
 def network_card(

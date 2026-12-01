@@ -3,9 +3,12 @@ import pandas as pd
 import streamlit as st
 
 from config.constants import STATUS_COLORS, STATUS_LABELS, STATUS_NAMES, STATUS_ORDER
+from services.authorization import can_perform, current_user
 from ui.network import network_label
+from utils.state import SessionState
 from ui.components import (
     activity_list,
+    batch_table,
     empty_state,
     hero,
     illustration_card,
@@ -81,6 +84,15 @@ with kpi_cols[3]:
         icon_name="Check",
         color="#315C43",
     )
+
+section_header("Batch terbaru", description="Batch kopi yang paling baru tercatat di jaringan.")
+all_batches = service.get_all_batches()
+batch_table(all_batches)
+st.page_link(
+    "app_pages/daftar_batch.py",
+    label="Lihat semua →",
+    icon=":material/inventory_2:",
+)
 
 left, right = st.columns([1.7, 1], gap="large")
 
@@ -174,6 +186,7 @@ with right:
             icon=":material/refresh:",
             width="stretch",
         ):
+            SessionState.set_flash("Data dashboard berhasil dimuat ulang.")
             st.rerun()
 
 section_header(
@@ -182,15 +195,26 @@ section_header(
 )
 
 if recent_activity:
-    activity_list(recent_activity)
+    latest = recent_activity[0]
+    st.caption(
+        f"Aktivitas terakhir: {latest.get('event_label', 'Event on-chain')} "
+        f"· blok #{format_number(latest.get('block', 0))}"
+    )
 else:
-    note("Belum ada aktivitas on-chain. Mulai dengan membuat batch pertama.")
+    note("Belum ada aktivitas on-chain yang tercatat.")
 
 if stats["total_batches"] == 0:
-    empty_state(
-        "Belum ada batch kopi",
-        "Batch pertama akan menjadi awal riwayat yang bisa dilacak sampai ke konsumen.",
-    )
+    viewer = current_user()
+    if viewer is not None and can_perform(viewer, "create_batch"):
+        empty_state(
+            "Belum ada batch kopi",
+            "Tambah batch pertama untuk memulai riwayat yang bisa dilacak sampai ke konsumen.",
+        )
+    else:
+        empty_state(
+            "Belum ada batch yang bisa dilihat",
+            "Batch akan muncul di sini setelah dibuat oleh petani.",
+        )
 
 section_header("Akses cepat", description="Lanjutkan pekerjaan dari data yang sedang ditampilkan.")
 action_cols = st.columns(3)
