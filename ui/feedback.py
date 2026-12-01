@@ -1,3 +1,4 @@
+import re
 from html import escape
 
 import streamlit as st
@@ -57,7 +58,7 @@ def friendly_error(error) -> str:
     if message.startswith("reverted with reason string "):
         message = message.split("reverted with reason string ", 1)[1].strip()
 
-    message = message.strip(" '\"")
+    message = re.sub(r"https?://\S+", "<alamat RPC>", message).strip(" '\"")
 
     lowered = message.lower()
     if "nonce too low" in lowered:
@@ -80,7 +81,8 @@ def friendly_error(error) -> str:
     if len(message) > 420:
         message = message[:419] + "…"
 
-    return message or "Transaksi gagal diproses."
+    detail = message or "Transaksi gagal diproses."
+    return f"{detail} Periksa jaringan dan coba lagi."
 
 
 def set_error_flash(message: str) -> None:

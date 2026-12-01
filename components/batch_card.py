@@ -30,30 +30,30 @@ def render_batch_card(batch: dict, show_owner: bool = True, clickable: bool = Fa
         st.metric("Token ID", batch["token_id"])
 
     with col2:
-        st.metric("Quantity", f"{batch['quantity']} kg")
+        st.metric("Jumlah", f"{batch['quantity']} kg")
 
     with col3:
         st.markdown(badge_html, unsafe_allow_html=True)
 
     with col4:
         from utils.helpers import format_timestamp
-        st.metric("Created", format_timestamp(batch["created_at"]).split(" ")[0])
+        st.metric("Dibuat", format_timestamp(batch["created_at"]).split(" ")[0])
 
-    st.write(f"**Nama Kopi:** {batch['coffee_name']}")
+    st.write(f"**Nama kopi:** {batch['coffee_name']}")
     st.write(f"**Asal:** {batch['origin']}")
 
     if show_owner and "owner" in batch:
         st.write(f"**Pemilik:** `{batch['owner']}`")
 
     if clickable:
-        if st.button("Lihat Detail", key=f"{key_prefix}_detail_{batch['token_id']}", use_container_width=True):
+        if st.button("Lihat detail", key=f"{key_prefix}_detail_{batch['token_id']}", use_container_width=True):
             st.session_state["selected_token_id"] = batch["token_id"]
             st.switch_page("app_pages/detail_kopi.py")
 
 
 def render_batch_table(batches: list[dict], key_prefix: str = ""):
     if not batches:
-        st.info("Tidak ada batch yang ditemukan.")
+        st.info("Belum ada batch yang cocok dengan filter ini.")
         return
 
     for batch in batches:

@@ -45,20 +45,20 @@ pages = {
     "Publik": [
         st.Page(
             "app_pages/landing.py",
-            title="Landing",
+            title="Beranda",
             icon=":material/home:",
             url_path="",
             default=True,
         ),
         st.Page(
             "app_pages/login.py",
-            title="Login",
+            title="Masuk",
             icon=":material/login:",
             url_path="login",
         ),
         st.Page(
             "app_pages/register.py",
-            title="Register",
+            title="Daftar",
             icon=":material/person_add:",
             url_path="register",
         ),
@@ -86,7 +86,7 @@ pages = {
         ),
         st.Page(
             "app_pages/update_status.py",
-            title="Update Status",
+            title="Ubah Status",
             icon=":material/published_with_changes:",
             url_path="status",
         ),
@@ -114,7 +114,7 @@ pages = {
     "Administrasi": [
         st.Page(
             "app_pages/admin_users.py",
-            title="Users",
+            title="Pengguna",
             icon=":material/manage_accounts:",
             url_path="admin_users",
         ),

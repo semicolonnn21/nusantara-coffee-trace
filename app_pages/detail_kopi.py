@@ -171,7 +171,7 @@ with left:
     pending = SessionState.get_pending_action()
 
     with st.container(border=True):
-        st.markdown("#### Custody & aksi")
+        st.markdown("#### Kepemilikan & aksi")
         if account:
             if is_owner:
                 note("Wallet aktif adalah pemilik batch ini.", kind="success")
@@ -227,7 +227,7 @@ with left:
 
         if batch["status"] in (2, 3):
             note(
-                "Transfer custody generik tidak tersedia untuk status "
+                "Pengalihan kepemilikan generik tidak tersedia untuk status "
                 "PROCESSED atau IN_TRANSIT. Gunakan alur pengiriman dua pihak.",
                 kind="warning",
             )
@@ -255,7 +255,7 @@ with left:
                     action="transfer_custody",
                     contract_function=contract_function,
                     contract_address=service.contract_address,
-                    action_label="Transfer Custody",
+                    action_label="Alihkan kepemilikan",
                     success_message=(
                         f"Custody batch #{token_id} berhasil dialihkan ke "
                         f"{Web3.to_checksum_address(transfer_data['new_owner'])}."

@@ -42,12 +42,12 @@ def render_create_batch_form(key: str = "create_batch") -> dict | None:
                 value="ipfs://",
                 placeholder="ipfs://Qm... atau https://...",
                 icon=":material/link:",
-                help="URI metadata NFT. Untuk demo lokal, nilai contoh sudah cukup.",
+                help="URI metadata NFT yang sudah diunggah, misalnya ipfs:// atau https://.",
                 key=f"{key}_uri",
             )
 
         submitted = st.form_submit_button(
-            "Buat Batch & Mint NFT",
+            "Buat batch",
             type="primary",
             width="stretch",
             icon=":material/add_circle:",
@@ -115,7 +115,7 @@ def render_update_status_form(
         )
 
         submitted = st.form_submit_button(
-            "Perbarui Status",
+            "Perbarui status",
             type="primary",
             width="stretch",
             icon=":material/published_with_changes:",
@@ -133,7 +133,7 @@ def render_transfer_form(
     key: str = "transfer_custody",
 ) -> dict | None:
     with st.form(key, border=True):
-        st.subheader("Transfer custody")
+        st.subheader("Alihkan kepemilikan")
         st.caption(
             "Alihkan kepemilikan NFT ke wallet lain. Batch berstatus "
             "PROCESSED atau IN_TRANSIT harus melalui alur pengiriman."
@@ -157,7 +157,7 @@ def render_transfer_form(
         )
 
         submitted = st.form_submit_button(
-            "Transfer Custody",
+            "Alihkan kepemilikan",
             type="primary",
             width="stretch",
             icon=":material/hub:",
@@ -215,7 +215,7 @@ def render_ship_form(
         )
 
         submitted = st.form_submit_button(
-            "Kirim Batch",
+            "Kirim batch",
             type="primary",
             width="stretch",
             icon=":material/local_shipping:",
@@ -269,7 +269,7 @@ def render_receive_form(
             key=f"{key}_confirm",
         )
         submitted = st.form_submit_button(
-            "Terima Batch",
+            "Terima batch",
             type="primary",
             width="stretch",
             icon=":material/inventory_2:",
