@@ -8,6 +8,8 @@ import streamlit as st
 from web3 import Web3
 from web3.contract import Contract
 
+from ui.network import offline_hint
+
 from config.constants import (
     ARTIFACT_PATH,
     DEFAULT_RPC_URL,
@@ -167,9 +169,12 @@ def get_web3(rpc_url: str | None = None) -> Web3:
     )
 
     if not w3.is_connected():
+        try:
+            production = bool(get_runtime_config()["production"])
+        except Exception:
+            production = False
         raise BlockchainConnectionError(
-            f"Tidak dapat terhubung ke jaringan blockchain di {url}. "
-            "Pastikan Hardhat node sudah berjalan."
+            f"Tidak dapat terhubung ke jaringan blockchain. {offline_hint(production)}"
         )
 
     if rpc_url is None:
@@ -232,8 +237,8 @@ def load_contract(w3: Web3) -> tuple[Contract, str]:
         validate_chain_id(w3.eth.chain_id, config["expected_chain_id"])
         if len(w3.eth.get_code(address)) == 0:
             raise ContractNotFoundError(
-                "Smart contract tidak ditemukan pada alamat deployment. "
-                "Jalankan ulang deploy setelah Hardhat node dinyalakan."
+                "Smart contract tidak ditemukan pada alamat yang dikonfigurasi. "
+                "Periksa CONTRACT_ADDRESS pada Secrets atau jalankan ulang deploy."
             )
     except ContractNotFoundError:
         raise

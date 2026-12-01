@@ -1,6 +1,8 @@
 import streamlit as st
 
 from config.constants import GAS_LIMIT
+from services.blockchain import get_runtime_config
+from ui.network import network_label
 from utils.state import SessionState
 
 _WALLET_HTML = """
@@ -31,7 +33,7 @@ _WALLET_HTML = """
   </div>
 
   <div id="wallet-message" class="wallet-message" role="status"></div>
-  <div class="wallet-foot">Hardhat Local · MetaMask mengonfirmasi setiap transaksi</div>
+  <div class="wallet-foot" id="wallet-foot">MetaMask mengonfirmasi setiap transaksi</div>
 </div>
 """
 
@@ -227,6 +229,10 @@ export default function (component) {
   const expectedChain = String(data?.chain_id_hex || "").toLowerCase()
   const expectedAccount = String(data?.expected_account || "").toLowerCase()
   const actionLabel = data?.action_label || "Konfirmasi via MetaMask"
+  const chainLabel = data?.chain_label || "Jaringan blockchain"
+  const manualChain = Boolean(data?.manual_chain_selection)
+  const foot = parentElement.querySelector("#wallet-foot")
+  if (foot) foot.textContent = `${chainLabel} · MetaMask mengonfirmasi setiap transaksi`
 
   let currentAccount = ""
   let currentChain = ""
@@ -271,6 +277,11 @@ export default function (component) {
   async function ensureHardhatNetwork() {
     if (!expectedChain) return true
     if (currentChain.toLowerCase() === expectedChain) return true
+
+    if (manualChain) {
+      setMessage(`Pilih network ${chainLabel} di MetaMask.`, "error")
+      return false
+    }
 
     try {
       await window.ethereum.request({
@@ -319,21 +330,18 @@ export default function (component) {
       setStateValue("account", currentAccount)
       setStateValue("chain_id", currentChain)
 
-      const chainLabel = currentChain === "0x7a69"
-        ? "Hardhat Local · 31337"
-        : `Chain ${parseInt(currentChain, 16)}`
 
       if (!currentAccount) {
         setDot("")
         stateText.textContent = "Wallet belum terhubung"
-        networkText.textContent = chainLabel
+        networkText.textContent = `Chain ${parseInt(currentChain, 16)}`
       } else {
         const correctChain = !expectedChain || currentChain.toLowerCase() === expectedChain
         const correctAccount = !expectedAccount || currentAccount.toLowerCase() === expectedAccount
         if (!correctChain) {
           setDot("warning")
           stateText.textContent = "Jaringan tidak sesuai"
-          networkText.textContent = `${chainLabel} · diperlukan ${parseInt(expectedChain, 16)}`
+          networkText.textContent = `Chain ${parseInt(currentChain, 16)} · diperlukan ${chainLabel}`
         } else if (!correctAccount && data?.tx_data) {
           setDot("warning")
           stateText.textContent = "Akun belum sesuai"
@@ -412,7 +420,7 @@ export default function (component) {
       const correctChain = await ensureHardhatNetwork()
       if (!correctChain) {
         throw new Error(
-          `Jaringan MetaMask belum sesuai. Pilih chain ${parseInt(expectedChain, 16)} (Hardhat Local).`,
+          `Jaringan MetaMask belum sesuai. Pilih ${chainLabel} di MetaMask.`,
         )
       }
 
@@ -505,12 +513,19 @@ def render_wallet_panel(
     action_label: str = "Konfirmasi via MetaMask",
     rpc_url: str = "http://127.0.0.1:8545",
 ):
+    try:
+        production = bool(get_runtime_config()["production"])
+    except Exception:
+        production = False
+    chain_name = network_label(chain_id)
     result = _WALLET_COMPONENT(
         key=key,
         data={
             "chain_id_hex": hex(chain_id),
-            "chain_name": "Hardhat Local",
-            "rpc_url": rpc_url,
+            "chain_name": chain_name,
+            "chain_label": chain_name,
+            "manual_chain_selection": production,
+            "rpc_url": "" if production else rpc_url,
             "contract_address": contract_address,
             "tx_data": tx_data or "",
             "request_id": str(request_id or ""),

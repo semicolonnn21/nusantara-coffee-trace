@@ -17,6 +17,7 @@ from ui.components import (
     timeline,
 )
 from ui.feedback import friendly_error, show_pending_note
+from ui.network import network_label
 from ui.page_utils import get_service_or_stop, page_header, resolve_token_id, wallet_heading
 from ui.transactions import cancel_pending_action, queue_transaction, render_wallet
 from utils.helpers import (
@@ -110,7 +111,7 @@ with right:
             '<div><span class="coffee-small coffee-muted">Kontrak</span>'
             f'<div class="coffee-mono">{escape(network["contract_address"])}</div></div>'
             '<div><span class="coffee-small coffee-muted">Jaringan</span>'
-            f'<div>Hardhat Local · Chain {network["chain_id"]}</div></div>'
+            f'<div>{network_label(network["chain_id"])} · Chain {network["chain_id"]}</div></div>'
             "</div>"
         )
 

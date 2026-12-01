@@ -6,6 +6,7 @@ import streamlit as st
 from config.constants import EVENT_META, EVENT_NAMES, STATUS_LABELS
 from ui.components import empty_state, network_unavailable, note, section_header
 from ui.feedback import friendly_error
+from ui.network import network_label
 from ui.page_utils import get_service_or_stop, page_header
 from utils.helpers import (
     format_address,
@@ -122,7 +123,7 @@ section_header(
     f"Event log: {format_number(len(filtered))} event ditampilkan",
     description=(
         f"Dari total {format_number(len(events))} event. "
-        f"Jaringan Hardhat Local · Chain {network['chain_id']}."
+        f"Jaringan {network_label(network['chain_id'])} · Chain {network['chain_id']}."
     ),
 )
 

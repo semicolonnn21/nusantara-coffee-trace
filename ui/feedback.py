@@ -3,7 +3,9 @@ from html import escape
 import streamlit as st
 
 from components.wallet import get_tx_hash, wait_for_receipt
+from services.blockchain import get_runtime_config
 from ui.icons import icon
+from ui.network import offline_hint
 from utils.helpers import format_hash, format_number
 from utils.state import SessionState
 
@@ -69,7 +71,11 @@ def friendly_error(error) -> str:
     if "timeout" in lowered:
         return "Waktu tunggu konfirmasi transaksi habis. Periksa status transaksi di blockchain."
     if "connection" in lowered or "connect" in lowered:
-        return "Koneksi ke jaringan blockchain terputus. Pastikan Hardhat node berjalan."
+        try:
+            production = bool(get_runtime_config()["production"])
+        except Exception:
+            production = False
+        return f"Koneksi ke jaringan blockchain terputus. {offline_hint(production)}"
 
     if len(message) > 420:
         message = message[:419] + "…"

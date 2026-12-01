@@ -3,6 +3,9 @@ from html import escape
 
 import streamlit as st
 
+from services.blockchain import get_runtime_config
+from ui.network import network_label, offline_hint
+
 from config.constants import (
     ACTION_META,
     APP_NAME,
@@ -403,7 +406,7 @@ def network_card(
     contract_address: str = "",
 ) -> None:
     if connected:
-        value = "Hardhat Local"
+        value = network_label(chain_id)
         meta = f"Chain {chain_id} · Blok #{format_number(block_number or 0)}"
         dot_class = "coffee-sidebar-dot"
     else:
@@ -514,14 +517,15 @@ def illustration_card(
 
 
 def network_unavailable(error: str) -> None:
+    try:
+        production = bool(get_runtime_config()["production"])
+    except Exception:
+        production = False
     st.html(
         '<div class="coffee-empty">'
         f'<div class="coffee-empty-icon-large">{icon("Network", 26)}</div>'
         '<h3 class="coffee-empty-title">Blockchain belum tersedia</h3>'
-        '<p class="coffee-empty-text">'
-        "Nyalakan Hardhat node dan pastikan kontrak sudah dideploy, "
-        "lalu muat ulang halaman ini."
-        "</p>"
+        f'<p class="coffee-empty-text">{escape(offline_hint(production))}</p>'
         f'<p class="coffee-small coffee-muted" style="margin-top:.6rem">{escape(error)}</p>'
         "</div>"
     )

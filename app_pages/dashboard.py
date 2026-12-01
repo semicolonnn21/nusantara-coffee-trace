@@ -3,6 +3,7 @@ import pandas as pd
 import streamlit as st
 
 from config.constants import STATUS_COLORS, STATUS_LABELS, STATUS_NAMES, STATUS_ORDER
+from ui.network import network_label
 from ui.components import (
     activity_list,
     empty_state,
@@ -38,7 +39,7 @@ hero(
         "yang transparan, permanen, dan dapat diverifikasi siapa saja."
     ),
     chips=[
-        ("Network", "Jaringan", "Hardhat Local"),
+        ("Network", "Jaringan", network_label(stats["chain_id"])),
         ("Hash", "Blok", f"#{format_number(stats['latest_block'])}"),
         ("Coffee", "Batch on-chain", format_number(stats["total_batches"])),
     ],
@@ -161,7 +162,7 @@ with right:
         st.html(
             '<div style="display:grid;gap:.55rem;margin-top:.35rem">'
             '<div><span class="coffee-small coffee-muted">Chain ID</span>'
-            f'<div>{format_number(network["chain_id"])} · Hardhat Local</div></div>'
+            f'<div>{network_label(network["chain_id"])} · Chain {format_number(network["chain_id"])}</div></div>'
             '<div><span class="coffee-small coffee-muted">Blok terbaru</span>'
             f'<div>#{format_number(network["block_number"])}</div></div>'
             '<div><span class="coffee-small coffee-muted">Kontrak</span>'

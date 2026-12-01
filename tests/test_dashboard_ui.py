@@ -44,11 +44,11 @@ class VisualSystemTests(unittest.TestCase):
 
     def test_hero_and_kpi_render_readable_content(self):
         with patch("ui.components.st.html") as render:
-            hero(headline="Kopi <Asal>", highlight="<Asal>", subtitle="Dari kebun", chips=[("Network", "Jaringan", "Hardhat Local")])
+            hero(headline="Kopi <Asal>", highlight="<Asal>", subtitle="Dari kebun", chips=[("Network", "Jaringan", "Sepolia")])
             kpi_card(label="Total batch", value="4", note="NFT kopi tercatat", featured=True)
         hero_markup, kpi_markup = [call.args[0] for call in render.call_args_list]
         self.assertIn("Kopi &lt;Asal&gt;", re.sub(r"</?em>", "", hero_markup))
-        self.assertIn("Hardhat Local", hero_markup)
+        self.assertIn("Sepolia", hero_markup)
         self.assertIn("Total batch", kpi_markup)
         self.assertIn("4", kpi_markup)
 
