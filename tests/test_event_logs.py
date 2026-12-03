@@ -42,6 +42,22 @@ class FakeResponse:
         return self._payload
 
 
+class FakeRPCError(RuntimeError):
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.rpc_response = {"error": {"code": code, "message": message}}
+
+
+class FailingEth(FakeEth):
+    def __init__(self, error):
+        super().__init__()
+        self.error = error
+
+    def get_logs(self, params):
+        self.calls.append(params)
+        raise self.error
+
+
 class EventLogTests(unittest.TestCase):
     def setUp(self):
         BatchService._cached_contract_logs.cache_clear()
@@ -124,6 +140,93 @@ class EventLogTests(unittest.TestCase):
             response=FakeResponse({"error": {"message": "block range too large"}})
         )
         self.assertEqual(rpc_error_message(error), "block range too large")
+
+    def test_pruned_history_error_is_recognized_from_rpc_response(self):
+        error = FakeRPCError(4444, "pruned history unavailable")
+        self.assertTrue(blockchain.is_pruned_history_error(error))
+
+    def test_other_rpc_errors_are_not_treated_as_pruned_history(self):
+        error = FakeRPCError(-32000, "other failure")
+        self.assertFalse(blockchain.is_pruned_history_error(error))
+
+    def test_archive_rpc_url_comes_from_secret_or_env(self):
+        with (
+            patch.object(blockchain, "_secret", return_value="https://archive.rpc"),
+            patch.dict("os.environ", {}, clear=True),
+        ):
+            self.assertEqual(blockchain.get_archive_rpc_url(), "https://archive.rpc")
+        with (
+            patch.object(blockchain, "_secret", return_value=""),
+            patch.dict("os.environ", {"ARCHIVE_RPC_URL": "https://env.rpc"}),
+        ):
+            self.assertEqual(blockchain.get_archive_rpc_url(), "https://env.rpc")
+        with (
+            patch.object(blockchain, "_secret", return_value=""),
+            patch.dict("os.environ", {}, clear=True),
+        ):
+            self.assertEqual(blockchain.get_archive_rpc_url(), "")
+
+    def test_archive_chunk_size_defaults_to_ten(self):
+        with (
+            patch.object(blockchain, "_secret", return_value=""),
+            patch.dict("os.environ", {}, clear=True),
+        ):
+            self.assertEqual(blockchain.get_archive_chunk_size(), 10)
+
+    def test_pruned_history_logs_are_retried_on_archive_in_small_chunks(self):
+        error = FakeRPCError(4444, "pruned history unavailable")
+        primary = FailingEth(error)
+        service = BatchService()
+        service._w3 = SimpleNamespace(eth=primary)
+        service._contract_address = ADDRESS
+        logs = [{"blockNumber": 5}, {"blockNumber": 250}]
+        archive = FakeW3(block_number=300, logs=logs)
+
+        with (
+            patch("services.batch_service.get_archive_web3", return_value=archive),
+            patch("services.batch_service.get_archive_chunk_size", return_value=10),
+        ):
+            result = service._cached_contract_logs(0, 0, 1000)
+
+        self.assertEqual(
+            primary.calls,
+            [{"address": ADDRESS, "fromBlock": 0, "toBlock": 300}],
+        )
+        self.assertEqual(
+            archive.eth.calls,
+            [
+                {"address": ADDRESS, "fromBlock": start, "toBlock": min(start + 9, 300)}
+                for start in range(0, 301, 10)
+            ],
+        )
+        self.assertEqual(result, tuple(logs))
+
+    def test_other_rpc_errors_do_not_use_archive(self):
+        error = FakeRPCError(-32000, "other failure")
+        service = BatchService()
+        service._w3 = SimpleNamespace(eth=FailingEth(error))
+        service._contract_address = ADDRESS
+        archive = FakeW3()
+
+        with (
+            patch("services.batch_service.get_archive_web3", return_value=archive),
+            self.assertRaises(FakeRPCError),
+        ):
+            service._cached_contract_logs(0, 0, 1000)
+
+        self.assertEqual(archive.eth.calls, [])
+
+    def test_pruned_history_without_archive_rpc_raises(self):
+        error = FakeRPCError(4444, "pruned history unavailable")
+        service = BatchService()
+        service._w3 = SimpleNamespace(eth=FailingEth(error))
+        service._contract_address = ADDRESS
+
+        with (
+            patch("services.batch_service.get_archive_web3", return_value=None),
+            self.assertRaises(FakeRPCError),
+        ):
+            service._cached_contract_logs(0, 0, 1000)
 
 
 if __name__ == "__main__":

@@ -112,11 +112,22 @@ SEPOLIA_RPC_URL = "https://ethereum-sepolia-rpc.publicnode.com"
 CONTRACT_ADDRESS = "0x..."
 ETH_GETLOGS_CHUNK_SIZE = "1000"
 DEPLOY_BLOCK = "12243616"
+ARCHIVE_RPC_URL = "https://eth-sepolia.g.alchemy.com/v2/..."
+ARCHIVE_GETLOGS_CHUNK_SIZE = "10"
 ```
 
+`ARCHIVE_RPC_URL` bersifat opsional tetapi disarankan. publicnode mem-prune
+log lebih tua dari sekitar 10.000 blok, sehingga `eth_getLogs` dari blok deploy
+dapat ditolak dengan error `4444 pruned history unavailable`. Saat itu terjadi,
+aplikasi mengulang rentang yang sama ke `ARCHIVE_RPC_URL` dan memotongnya
+menjadi `ARCHIVE_GETLOGS_CHUNK_SIZE` blok per request (default 10, mengikuti
+batas Alchemy free tier). Endpoint arsip harus berada pada chain `11155111`;
+chain lain ditolak. Tanpa `ARCHIVE_RPC_URL`, error 4444 tetap ditampilkan.
+
 Endpoint aplikasi bersifat read-only; transaksi tetap dikonfirmasi melalui
-MetaMask pada network Sepolia. Tidak ada failover otomatis — jika publicnode
-gangguan, aplikasi ikut gangguan sampai endpoint diperbaiki atau diganti.
+MetaMask pada network Sepolia. Fallback hanya berlaku untuk pembacaan event yang
+terkena pruned history — bukan failover umum. Jika publicnode gangguan untuk
+pembacaan lain, aplikasi ikut gangguan sampai endpoint diperbaiki atau diganti.
 
 Streamlit tidak memerlukan `DEPLOYER_PRIVATE_KEY` atau `PRIVATE_KEY`. Transaksi
 operasional dibuat untuk dikonfirmasi oleh MetaMask pengguna. Private key hanya

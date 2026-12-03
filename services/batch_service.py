@@ -6,10 +6,13 @@ from web3.contract import Contract
 
 from config.constants import EVENT_META, STATUS_LABELS, STATUS_NAMES
 from services.blockchain import (
+    get_archive_chunk_size,
+    get_archive_web3,
     get_event_chunk_size,
     get_event_start_block,
     get_rpc_url,
     get_web3,
+    is_pruned_history_error,
     load_contract,
     rpc_error_message,
 )
@@ -130,6 +133,33 @@ class BatchService:
             cache[block_number] = int(block["timestamp"])
         return cache[block_number]
 
+    def _get_contract_logs(self, params: dict[str, Any]) -> list:
+        try:
+            return self.w3.eth.get_logs(params)
+        except Exception as error:
+            if not is_pruned_history_error(error):
+                raise
+            archive = get_archive_web3()
+            if archive is None:
+                raise
+
+            logs = []
+            archive_chunk = get_archive_chunk_size()
+            start = int(params["fromBlock"])
+            end = int(params["toBlock"])
+            for chunk_start in range(start, end + 1, archive_chunk):
+                chunk_end = min(chunk_start + archive_chunk - 1, end)
+                logs.extend(
+                    archive.eth.get_logs(
+                        {
+                            **params,
+                            "fromBlock": chunk_start,
+                            "toBlock": chunk_end,
+                        }
+                    )
+                )
+            return logs
+
     @lru_cache(maxsize=8)
     def _cached_contract_logs(
         self,
@@ -143,7 +173,7 @@ class BatchService:
         while current <= end_block:
             stop = min(current + chunk_size - 1, end_block)
             logs.extend(
-                self.w3.eth.get_logs(
+                self._get_contract_logs(
                     {
                         "address": self.contract_address,
                         "fromBlock": current,

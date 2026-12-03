@@ -91,6 +91,57 @@ def get_event_chunk_size() -> int:
     return max(1, min(size, 10000))
 
 
+def get_archive_rpc_url() -> str:
+    """Optional archive endpoint used when the primary RPC prunes old logs."""
+    raw = _secret("ARCHIVE_RPC_URL") or os.getenv("ARCHIVE_RPC_URL", "")
+    return str(raw).strip()
+
+
+def get_archive_chunk_size() -> int:
+    """Archive endpoints such as Alchemy free tier cap eth_getLogs at 10 blocks."""
+    raw = _secret("ARCHIVE_GETLOGS_CHUNK_SIZE") or os.getenv(
+        "ARCHIVE_GETLOGS_CHUNK_SIZE", ""
+    )
+    try:
+        size = int(str(raw).strip()) if str(raw).strip() else 10
+    except ValueError:
+        size = 10
+    return max(1, min(size, 10000))
+
+
+@lru_cache(maxsize=4)
+def get_archive_web3(rpc_url: str | None = None) -> Web3 | None:
+    url = (rpc_url if rpc_url is not None else get_archive_rpc_url()).strip()
+    if not url:
+        return None
+    w3 = Web3(Web3.HTTPProvider(url, request_kwargs={"timeout": 10}))
+    if not w3.is_connected():
+        raise BlockchainConnectionError("RPC arsip tidak dapat dihubungi.")
+    validate_chain_id(w3.eth.chain_id, get_runtime_config()["expected_chain_id"])
+    return w3
+
+
+def is_pruned_history_error(error: Exception) -> bool:
+    """Detect JSON-RPC 4444 from both web3 8.x and generic error payloads."""
+    responses = (
+        getattr(error, "rpc_response", None),
+        getattr(error, "response", None),
+    )
+    for response in responses:
+        if response is None:
+            continue
+        try:
+            payload = response if isinstance(response, dict) else response.json()
+            detail = payload.get("error", {})
+            if int(detail.get("code", 0)) == 4444:
+                return True
+            if "pruned history" in str(detail.get("message", "")).lower():
+                return True
+        except (AttributeError, TypeError, ValueError):
+            continue
+    return "pruned history" in str(error).lower()
+
+
 def rpc_error_message(error: Exception) -> str:
     """Return the RPC error detail without leaking the endpoint URL or API key."""
     response = getattr(error, "response", None)
@@ -277,3 +328,4 @@ def get_rpc_url() -> str:
 
 def clear_cache() -> None:
     get_web3.cache_clear()
+    get_archive_web3.cache_clear()
